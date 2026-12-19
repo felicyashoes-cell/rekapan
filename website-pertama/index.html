@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buku Kas Buzzer</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <h1>Buku Kas Buzzer</h1>
+  <div class="period">
+    <label>Dari <input type="date" id="periodStart"></label>
+    <label>Sampai <input type="date" id="periodEnd"></label>
+    <button class="ghost" data-range="thisWeek">Minggu ini</button>
+    <button class="ghost" data-range="lastWeek">Minggu lalu</button>
+    <button class="ghost" data-range="thisMonth">Bulan ini</button>
+    <button class="ghost" data-range="all">Semua</button>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button data-tab="catat" class="active">Catat</button>
+  <button data-tab="uang">Uang</button>
+  <button data-tab="ringkasan">Ringkasan</button>
+  <button data-tab="rekap">Rekap</button>
+  <button data-tab="talent">Rekapan Talent</button>
+</nav>
+
+<main>
+
+  <!-- ============ TAB CATAT ============ -->
+  <section class="panel active" id="panel-catat">
+    <div class="card-box">
+      <h2>Catat Job Baru</h2>
+      <div class="row">
+        <div class="field"><label>Nama job</label>
+          <input type="text" id="c_nama" placeholder="mis. Review Aplikasi X"></div>
+        <div class="field"><label>Asal job (bisa ketik manual)</label>
+          <input type="text" id="c_asal" list="dl_asal" placeholder="mis. Grup WA / Klien lama"></div>
+        <div class="field"><label>WhatsApp klien</label>
+          <input type="tel" id="c_wa" placeholder="08xxxxxxxxxx"></div>
+        <div class="field"><label>Jenis job (bisa ketik manual)</label>
+          <input type="text" id="c_jenis" list="dl_jenis" placeholder="mis. Review Aplikasi / Vote"></div>
+        <div class="field"><label>Metode bayar</label>
+          <select id="c_metode"></select></div>
+        <div class="field"><label>Tanggal</label>
+          <input type="date" id="c_tanggal"></div>
+        <div class="field"><label>Fee awal / slot (Rp)</label>
+          <input type="number" id="c_feeAwal" min="0" step="any" placeholder="0"></div>
+        <div class="field"><label>Fee pekerja / slot (Rp)</label>
+          <input type="number" id="c_feePekerja" min="0" step="any" placeholder="0"></div>
+        <div class="field"><label>Fee saya / slot (Rp) — otomatis</label>
+          <input type="text" id="c_feeSaya" readonly></div>
+        <div class="field"><label>Jumlah slot (boleh dikosongkan)</label>
+          <input type="number" id="c_slot" min="0" step="1" placeholder="kosong"></div>
+      </div>
+      <div id="c_info" class="hint" style="display:none">
+        Jumlah slot belum diisi. Total dihitung setelah slot diketahui.
+      </div>
+      <div class="field" style="margin-top:10px">
+        <label class="chk"><input type="checkbox" id="c_selesai"> Selesai / lunas</label>
+      </div>
+      <button class="primary" id="c_simpan">Simpan job</button>
+    </div>
+  </section>
+
+  <!-- ============ TAB UANG ============ -->
+  <section class="panel" id="panel-uang">
+    <div class="cards" id="uangCards"></div>
+
+    <div class="card-box">
+      <h2>Catat uang masuk / keluar</h2>
+      <div class="row">
+        <div class="field"><label>Jenis</label>
+          <select id="u_jenis">
+            <option value="Pemasukan">Pemasukan</option>
+            <option value="Pengeluaran">Pengeluaran</option>
+          </select></div>
+        <div class="field"><label>Tanggal</label>
+          <input type="date" id="u_tanggal"></div>
+        <div class="field"><label>Kategori (bisa ketik manual)</label>
+          <input type="text" id="u_kategori" list="dl_kategori" placeholder="mis. Pulsa, kuota"></div>
+        <div class="field"><label>Metode</label>
+          <select id="u_metode"></select></div>
+        <div class="field"><label>Nominal satuan (Rp)</label>
+          <input type="number" id="u_nominal" min="0" step="any" placeholder="0"></div>
+        <div class="field"><label>Jumlah</label>
+          <input type="number" id="u_jumlah" min="1" step="1" value="1"></div>
+        <div class="field"><label>Total — otomatis</label>
+          <input type="text" id="u_total" readonly></div>
+        <div class="field" style="grid-column:1/-1"><label>Catatan</label>
+          <input type="text" id="u_catatan" placeholder="opsional"></div>
+      </div>
+      <button class="primary" id="u_simpan">Simpan catatan</button>
+    </div>
+
+    <div class="card-box">
+      <h2>Rekap per metode pembayaran</h2>
+      <div class="table-wrap" id="uangPerMetode"></div>
+    </div>
+
+    <div class="card-box">
+      <h2>Catatan uang masuk / keluar</h2>
+      <div id="uangList"></div>
+    </div>
+  </section>
+
+  <!-- ============ TAB RINGKASAN ============ -->
+  <section class="panel" id="panel-ringkasan">
+    <div class="cards" id="ringkasanCards"></div>
+    <div class="card-box">
+      <h2>Omset per hari</h2>
+      <div class="table-wrap" id="ringkasanHarian"></div>
+    </div>
+    <div class="card-box">
+      <h2>Omset per jenis job</h2>
+      <div class="table-wrap" id="ringkasanJenis"></div>
+    </div>
+  </section>
+
+  <!-- ============ TAB REKAP ============ -->
+  <section class="panel" id="panel-rekap">
+    <div class="card-box">
+      <h2>Rekap Job <button class="ghost" id="btnCsv">Salin CSV</button></h2>
+      <div class="toolbar">
+        <input type="text" id="r_search" placeholder="Cari job, klien, jenis...">
+        <select id="r_status">
+          <option value="all">Semua status</option>
+          <option value="done">Selesai</option>
+          <option value="undone">Belum selesai</option>
+        </select>
+      </div>
+      <div id="rekapList"></div>
+      <div id="rekapFooter" style="margin-top:10px;font-weight:700;font-size:14px"></div>
+    </div>
+  </section>
+
+  <!-- ============ TAB REKAPAN TALENT ============ -->
+  <section class="panel" id="panel-talent">
+    <div class="card-box">
+      <h2>Catat Rekapan Talent</h2>
+      <div class="row">
+        <div class="field"><label>Nama job</label>
+          <input type="text" id="t_nama" placeholder="mis. Review Aplikasi X"></div>
+        <div class="field"><label>Tanggal job</label>
+          <input type="date" id="t_tanggal"></div>
+        <div class="field"><label>Nama Talent (bisa ketik manual)</label>
+          <input type="text" id="t_talent" list="dl_talent"></div>
+        <div class="field"><label>Username / tele talent</label>
+          <input type="text" id="t_username" placeholder="@username / 08xx"></div>
+        <div class="field"><label>Fee job / slot (Rp)</label>
+          <input type="number" id="t_fee" min="0" step="any" placeholder="0"></div>
+        <div class="field"><label>Total slot</label>
+          <input type="number" id="t_slot" min="0" step="1" placeholder="kosong"></div>
+        <div class="field"><label>Total pay (Rp) — otomatis</label>
+          <input type="text" id="t_total" readonly></div>
+        <div class="field"><label>Nomor Dana talent</label>
+          <input type="text" id="t_dana" placeholder="08xxxxxxxxxx"></div>
+      </div>
+      <div id="t_info" class="hint" style="display:none">
+        Jumlah slot belum diisi. Total dihitung setelah slot diketahui.
+      </div>
+      <div class="field" style="margin-top:10px">
+        <label class="chk"><input type="checkbox" id="t_selesai"> Selesai / lunas</label>
+      </div>
+      <button class="primary" id="t_simpan">Simpan rekap</button>
+    </div>
+
+    <div class="card-box">
+      <h2>Daftar Rekapan Talent
+        <span class="btn-group">
+          <button class="ghost" id="btnTalentCsv">Download CSV</button>
+          <button class="ghost" id="btnTalentPdf">Export PDF</button>
+        </span>
+      </h2>
+      <div id="talentList"></div>
+    </div>
+  </section>
+
+</main>
+
+<datalist id="dl_asal"></datalist>
+<datalist id="dl_jenis"></datalist>
+<datalist id="dl_kategori"></datalist>
+<datalist id="dl_talent"></datalist>
+
+<div class="toast" id="toast"></div>
+
+<!-- URUTAN PENTING: jangan dibalik -->
+<script src="js/utils.js"></script>
+<script src="js/state.js"></script>
+<script src="js/period.js"></script>
+<script src="js/calculations.js"></script>
+<script src="js/tab-catat.js"></script>
+<script src="js/tab-uang.js"></script>
+<script src="js/tab-ringkasan.js"></script>
+<script src="js/tab-rekap.js"></script>
+<script src="js/tab-talent.js"></script>
+<script src="js/export.js"></script>
+<script src="js/main.js"></script>
+
+</body>
+</html>
